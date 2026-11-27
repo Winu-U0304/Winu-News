@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winu-News</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --border: #141414;
+      --border-light: #dcdcdc;
+      --text: #141414;
+      --muted: #5c5c5c;
+      --accent: #141414;
+      --accent-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.75;
+    }
+
+    body.article-open {
+      overflow: hidden;
+    }
+
+    /* ヘッダー */
+    header {
+      border-bottom: 2px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-left: 1px solid var(--border-light);
+      padding-left: 10px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .refresh-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover {
+      background: var(--surface);
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 0.55s linear infinite;
+    }
+
+    .creator-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    /* メイン一覧コンテナ */
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .search-box:focus {
+      outline: 2px solid var(--border);
+      outline-offset: 1px;
+    }
+
+    /* フェイク・リロード演出 */
+    .loading-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .loading-panel.article-loading {
+      padding: 28px 22px;
+      margin-top: 8px;
+    }
+
+    .loading-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .line-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--border-light);
+      border-top-color: var(--border);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      margin-bottom: 10px;
+      animation: pulse 0.7s ease-in-out infinite alternate;
+    }
+
+    .skeleton-line.title {
+      width: 65%;
+      height: 18px;
+    }
+
+    .skeleton-line.desc {
+      width: 90%;
+    }
+
+    .skeleton-line.short {
+      width: 55%;
+      margin-bottom: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+      from {
+        opacity: 0.55;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* ニュース一覧カード */
+    .news-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .news-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .news-card:hover {
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    .news-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .new-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .featured-badge {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .news-title {
+      margin: 0 0 6px;
+      font-size: 1.14rem;
+      font-weight: 700;
+    }
+
+    .news-summary {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      border: 1px dashed var(--border-light);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+
+    /* 全画面記事ビュー */
+    .fullscreen-article {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .fullscreen-article.open {
+      display: flex;
+    }
+
+    .fs-topbar {
+      border-bottom: 2px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .fs-topbar-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: var(--surface);
+    }
+
+    .fs-brand-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .fs-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .fs-content {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 22px 96px;
+    }
+
+    .fs-title {
+      margin: 12px 0 20px;
+      font-size: clamp(1.5rem, 3.5vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .fs-figure {
+      margin: 0 0 28px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .fs-figure img {
+      display: block;
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .fs-caption {
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .fs-body {
+      white-space: pre-line;
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--text);
+    }
+
+    .fs-link-wrap {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .fs-link {
+      display: inline-block;
+      padding: 10px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--accent-text);
+      background: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .fs-link:hover {
+      opacity: 0.9;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border-light);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="#" id="homeLink">
+        <!-- 白黒ラインアートのニュースアイコン -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+          <path d="M10 6h8" />
+          <path d="M10 10h8" />
+          <path d="M10 14h5" />
+        </svg>
+        <span class="brand-title">Winu-News</span>
+        <span class="brand-sub">アプデ予告・新作ゲーム・ツール情報</span>
+      </a>
+      <div class="header-right">
+        <button class="refresh-btn" id="refreshBtn" type="button" title="ニュースを更新">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+          <span>更新</span>
+        </button>
+        <span class="creator-badge">by winu-u0304</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainView">
+    <section class="controls" aria-label="ニュースの絞り込みと検索">
+      <div class="filter-row" id="filterRow">
+        <button class="filter-btn active" data-category="すべて">すべて</button>
+        <button class="filter-btn" data-category="アプデ予告">アプデ予告</button>
+        <button class="filter-btn" data-category="新作ゲーム">新作ゲーム</button>
+        <button class="filter-btn" data-category="勉強ツール">勉強ツール</button>
+      </div>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-box"
+        placeholder="キーワードで検索（例：クイズ、アプデ、ゲーム）..."
+      />
+    </section>
+
+    <section class="news-list" id="newsList" aria-live="polite"></section>
+  </main>
+
+  <!-- 全画面記事ビュー -->
+  <article class="fullscreen-article" id="fullscreenArticle" aria-modal="true" aria-labelledby="fsTitle">
+    <div class="fs-topbar">
+      <div class="fs-topbar-inner">
+        <button class="back-btn" id="backToListBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>一覧に戻る</span>
+        </button>
+        <span class="fs-brand-label">Winu-News</span>
+      </div>
+    </div>
+
+    <div class="fs-scroll" id="fsScroll">
+      <div class="fs-content" id="fsContent"></div>
+    </div>
+  </article>
+
+  <footer>
+    Winu-News — winu-u0304
+  </footer>
+
+  <script>
+    /* =====================================================================
+       記事データ一覧（NEWS_ARTICLES）
+       増やしたいときは、下の「記事1ブロック」を丸ごとコピーしてカンマ（,）で区切り、
+       中身を書き換えるだけで追加できます。
+       ===================================================================== */
+    const NEWS_ARTICLES = [
+      /* ▼▼▼ 記事1ブロック（ここからコピーして増やす） ▼▼▼ */
+      {
+        id: "2026-11-27-01",               // 記事ごとに被らないID
+        date: "2026-11-27",                 // 公開日（YYYY-MM-DD / 3日以内なら自動でNEW表示）
+        category: "アプデ予告",             // 「アプデ予告」「新作ゲーム」「勉強ツール」など
+        featured: true,                   // true にすると「注目」バッジを表示、false なら非表示
+        title: "Winu-News 公開のお知らせ",   // 記事タイトル
+        summary: "作っているゲームや勉強ツールの最新情報・アプデ予告をここから配信していきます。", // 一覧の短い説明
+        imageUrl: "",                     // 画像URLや相対パス（例: "./images/update1.png"）。不要なら ""
+        imageCaption: "",                 // 画像下の説明文。不要なら ""
+        body: `Winu-Newsを公開しました！\n今後はここで、公開中の勉強ツールやブラウザゲームのアップデート予告、新作情報などをまとめてお知らせしていきます。`, // 記事本文（改行がそのまま反映されます）
+        url: ""                           // 関連リンクURL（例: "https://winu-u0304.github.io/..."）。不要なら ""
+      }
+      /* ▲▲▲ 記事1ブロック（ここまで） ▲▲▲ */
+    ];
+
+    // フェイク・リロードの長さ（ミリ秒）。0 にすると即表示になります
+    const FAKE_RELOAD_MS = 280;         // 一覧の読み込み時間
+    const ARTICLE_LOAD_MS = 280;        // 記事を開くときの読み込み時間
+
+    let selectedCategory = "すべて";
+    let searchKeyword = "";
+    let listReloadTimer = null;
+    let articleLoadTimer = null;
+
+    const newsListEl = document.getElementById("newsList");
+    const filterRowEl = document.getElementById("filterRow");
+    const searchInputEl = document.getElementById("searchInput");
+    const refreshBtnEl = document.getElementById("refreshBtn");
+    const fullscreenArticleEl = document.getElementById("fullscreenArticle");
+    const fsScrollEl = document.getElementById("fsScroll");
+    const fsContentEl = document.getElementById("fsContent");
+    const backToListBtnEl = document.getElementById("backToListBtn");
+
+    function isNewArticle(dateStr) {
+      const articleDate = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(articleDate.getTime())) return false;
+      const diffDays = (Date.now() - articleDate.getTime()) / (1000 * 60 * 60 * 24);
+      return diffDays >= 0 && diffDays <= 3;
+    }
+
+    function buildBadgesHtml(item) {
+      const badges = [];
+      if (item.featured) {
+        badges.push(`<span class="featured-badge">注目</span>`);
+      }
+      if (isNewArticle(item.date)) {
+        badges.push(`<span class="new-badge">NEW</span>`);
+      }
+      return badges.join("");
+    }
+
+    function renderListLoadingSkeleton() {
+      newsListEl.innerHTML = `
+        <div class="loading-panel" aria-hidden="true">
+          <div class="loading-status">
+            <span class="line-spinner"></span>
+            <span>最新ニュースを読み込み中...</span>
+          </div>
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line desc"></div>
+        </div>
+      `;
+    }
+
+    function renderArticleLoadingSkeleton() {
+      fsContentEl.innerHTML = `
+        <div class="loading-panel article-loading" aria-hidden="true">
+          <div class="loading-status">
+            <span class="line-spinner"></span>
+            <span>記事を読み込み中...</span>
+          </div>
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line desc"></div>
+          <div class="skeleton-line desc"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      `;
+    }
+
+    function renderNewsListImmediately() {
+      const keyword = searchKeyword.trim().toLowerCase();
+
+      const filtered = NEWS_ARTICLES
+        .filter((item) => {
+          const matchCategory = selectedCategory === "すべて" || item.category === selectedCategory;
+          const matchText =
+            !keyword ||
+            item.title.toLowerCase().includes(keyword) ||
+            item.summary.toLowerCase().includes(keyword) ||
+            item.body.toLowerCase().includes(keyword);
+          return matchCategory && matchText;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (filtered.length === 0) {
+        newsListEl.innerHTML = `<div class="empty-state">条件に合うニュースが見つかりませんでした。</div>`;
+        return;
+      }
+
+      newsListEl.innerHTML = filtered
+        .map((item) => {
+          return `
+            <article class="news-card" data-id="${escapeHtml(item.id)}" tabindex="0">
+              <div class="news-meta">
+                <span>${escapeHtml(item.date)}</span>
+                <span class="tag">${escapeHtml(item.category)}</span>
+                ${buildBadgesHtml(item)}
+              </div>
+              <h2 class="news-title">${escapeHtml(item.title)}</h2>
+              <p class="news-summary">${escapeHtml(item.summary)}</p>
+            </article>
+          `;
+        })
+        .join("");
+
+      newsListEl.querySelectorAll(".news-card").forEach((card) => {
+        const open = () => openFullscreenArticle(card.dataset.id);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    function triggerListFakeReload() {
+      if (listReloadTimer) {
+        clearTimeout(listReloadTimer);
+      }
+
+      refreshBtnEl.classList.add("spinning");
+      renderListLoadingSkeleton();
+
+      listReloadTimer = setTimeout(() => {
+        refreshBtnEl.classList.remove("spinning");
+        renderNewsListImmediately();
+        listReloadTimer = null;
+      }, FAKE_RELOAD_MS);
+    }
+
+    function renderFullscreenArticleBody(item) {
+      const figureHtml = item.imageUrl
+        ? `
+          <figure class="fs-figure">
+            <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.imageCaption || item.title)}" />
+            ${item.imageCaption ? `<figcaption class="fs-caption">${escapeHtml(item.imageCaption)}</figcaption>` : ""}
+          </figure>
+        `
+        : "";
+
+      const linkHtml = item.url
+        ? `
+          <div class="fs-link-wrap">
+            <a class="fs-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">関連ページを開く</a>
+          </div>
+        `
+        : "";
+
+      fsContentEl.innerHTML = `
+        <div class="news-meta">
+          <span>${escapeHtml(item.date)}</span>
+          <span class="tag">${escapeHtml(item.category)}</span>
+          ${buildBadgesHtml(item)}
+        </div>
+        <h1 class="fs-title" id="fsTitle">${escapeHtml(item.title)}</h1>
+        ${figureHtml}
+        <div class="fs-body">${escapeHtml(item.body)}</div>
+        ${linkHtml}
+      `;
+    }
+
+    function openFullscreenArticle(id) {
+      const item = NEWS_ARTICLES.find((n) => n.id === id);
+      if (!item) return;
+
+      if (articleLoadTimer) {
+        clearTimeout(articleLoadTimer);
+      }
+
+      fullscreenArticleEl.classList.add("open");
+      document.body.classList.add("article-open");
+      fsScrollEl.scrollTop = 0;
+      renderArticleLoadingSkeleton();
+      backToListBtnEl.focus();
+
+      articleLoadTimer = setTimeout(() => {
+        renderFullscreenArticleBody(item);
+        fsScrollEl.scrollTop = 0;
+        articleLoadTimer = null;
+      }, ARTICLE_LOAD_MS);
+    }
+
+    function closeFullscreenArticleWithReload() {
+      if (articleLoadTimer) {
+        clearTimeout(articleLoadTimer);
+        articleLoadTimer = null;
+      }
+      fullscreenArticleEl.classList.remove("open");
+      document.body.classList.remove("article-open");
+      triggerListFakeReload();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    filterRowEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+
+      filterRowEl.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCategory = btn.dataset.category;
+      triggerListFakeReload();
+    });
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchKeyword = e.target.value;
+      renderNewsListImmediately();
+    });
+
+    refreshBtnEl.addEventListener("click", triggerListFakeReload);
+
+    backToListBtnEl.addEventListener("click", closeFullscreenArticleWithReload);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && fullscreenArticleEl.classList.contains("open")) {
+        closeFullscreenArticleWithReload();
+      }
+    });
+
+    document.getElementById("homeLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      if (articleLoadTimer) {
+        clearTimeout(articleLoadTimer);
+        articleLoadTimer = null;
+      }
+      fullscreenArticleEl.classList.remove("open");
+      document.body.classList.remove("article-open");
+      selectedCategory = "すべて";
+      searchKeyword = "";
+      searchInputEl.value = "";
+      filterRowEl.querySelectorAll(".filter-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.category === "すべて");
+      });
+      triggerListFakeReload();
+    });
+
+    triggerListFakeReload();
+  </script>
+</body>
+</html>
