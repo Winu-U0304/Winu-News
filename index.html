@@ -504,7 +504,17 @@
       />
     </section>
 
-    <section class="news-list" id="newsList" aria-live="polite"></section>
+    <!-- HTML側にも記事一覧のベース要素を用意 -->
+    <section class="news-list" id="newsList" aria-live="polite">
+      <div class="loading-panel" aria-hidden="true">
+        <div class="loading-status">
+          <span class="line-spinner"></span>
+          <span>最新ニュースを読み込み中...</span>
+        </div>
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line desc"></div>
+      </div>
+    </section>
   </main>
 
   <!-- 全画面記事ビュー -->
@@ -532,60 +542,50 @@
   </footer>
 
   <script>
-    /* =====================================================================
-       記事データ一覧（NEWS_ARTICLES）
-       増やしたいときは、下の「記事1ブロック」を丸ごとコピーしてカンマ（,）で区切り、
-       中身を書き換えるだけで追加できます。
-       ===================================================================== */
     const NEWS_ARTICLES = [
-
       {
-        id: "2026-12-01-01",               // 記事ごとに被らないID
-        date: "2026-12-01",                 // 公開日（YYYY-MM-DD / 3日以内なら自動でNEW表示）
-        category: "新作ゲーム",             // 「アプデ予告」「新作ゲーム」「勉強ツール」など
-        featured: true,                   // true にすると「注目」バッジを表示、false なら非表示
-        title: "Ball Coliseumが登場！",   // 記事タイトル
-        summary: "Ballを操作して、敵を落とすだけの新作ゲーム！", // 一覧の短い説明
-        imageUrl: "Ball更新.png",                     // 画像URLや相対パス（例: "./images/update1.png"）。不要なら ""
-        imageCaption: "",                 // 画像下の説明文。不要なら ""
-        body: `ついにリリースされました！ぜひ公式サイトからプレイしてみてください！
-        url: "https://winu-u0304.github.io/Ball-Coliseum/"                           // 関連リンクURL（例: "https://winu-u0304.github.io/..."）。不要なら ""
+        id: "2026-12-01-01",
+        date: "2026-12-01",
+        category: "新作ゲーム",
+        featured: true,
+        title: "Ball Coliseumが登場！",
+        summary: "Ballを操作して、敵を落とすだけの新作ゲーム！",
+        imageUrl: "Ball更新.png",
+        imageCaption: "",
+        body: "ついにリリースされました！ぜひ公式サイトからプレイしてみてください！",
+        url: "https://winu-u0304.github.io/Ball-Coliseum/"
       },
-      
       {
-        id: "2026-11-27-02",               // 記事ごとに被らないID
-        date: "2026-11-27",                 // 公開日（YYYY-MM-DD / 3日以内なら自動でNEW表示）
-        category: "新作ゲーム",             // 「アプデ予告」「新作ゲーム」「勉強ツール」など
-        featured: true,                   // true にすると「注目」バッジを表示、false なら非表示
-        title: "Ball Coliseumが登場！",   // 記事タイトル
-        summary: "Ballを操作して、敵を落とすだけの新作ゲーム！", // 一覧の短い説明
-        imageUrl: "Ball更新.png",                     // 画像URLや相対パス（例: "./images/update1.png"）。不要なら ""
-        imageCaption: "",                 // 画像下の説明文。不要なら ""
-        body: `シュールだけど面白い！Ball Coliseumが登場！        
-        ボールを操作して敵を落とせ！アイテムやコインを駆使して敵を落とそう！
-        
-        Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてください。ストーリー地図、フリー対戦、新モード、オンライン対戦、VTRモードがあり、老若男女、すべての人が楽しんで遊ぶことができます！`, // 記事本文（改行がそのまま反映されます）
-        url: ""                           // 関連リンクURL（例: "https://winu-u0304.github.io/..."）。不要なら ""
-      },
+        id: "2026-11-27-02",
+        date: "2026-11-27",
+        category: "新作ゲーム",
+        featured: true,
+        title: "Ball Coliseumが登場！",
+        summary: "Ballを操作して、敵を落とすだけの新作ゲーム！",
+        imageUrl: "Ball更新.png",
+        imageCaption: "",
+        body: `シュールだけど面白い！Ball Coliseumが登場！
+ボールを操作して敵を落とせ！アイテムやコインを駆使して敵を落とそう！
 
+Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてください。ストーリー地図、フリー対戦、新モード、オンライン対戦、VTRモードがあり、老若男女、すべての人が楽しんで遊ぶことができます！`,
+        url: ""
+      },
       {
-        id: "2026-11-27-01",               // 記事ごとに被らないID
-        date: "2026-11-27",                 // 公開日（YYYY-MM-DD / 3日以内なら自動でNEW表示）
-        category: "アプデ予告",             // 「アプデ予告」「新作ゲーム」「勉強ツール」など
-        featured: false,                   // true にすると「注目」バッジを表示、false なら非表示
-        title: "Winu-News 公開のお知らせ",   // 記事タイトル
-        summary: "作っているゲームや勉強ツールの最新情報・アプデ予告をここから配信していきます。", // 一覧の短い説明
-        imageUrl: "",                     // 画像URLや相対パス（例: "./images/update1.png"）。不要なら ""
-        imageCaption: "",                 // 画像下の説明文。不要なら ""
-        body: `Winu-Newsを公開しました！\n今後はここで、公開中の勉強ツールやブラウザゲームのアップデート予告、新作情報などをまとめてお知らせしていきます。`, // 記事本文（改行がそのまま反映されます）
-        url: ""                           // 関連リンクURL（例: "https://winu-u0304.github.io/..."）。不要なら ""
+        id: "2026-11-27-01",
+        date: "2026-11-27",
+        category: "アプデ予告",
+        featured: false,
+        title: "Winu-News 公開のお知らせ",
+        summary: "作っているゲームや勉強ツールの最新情報・アプデ予告をここから配信していきます。",
+        imageUrl: "",
+        imageCaption: "",
+        body: "Winu-Newsを公開しました！\n今後はここで、公開中の勉強ツールやブラウザゲームのアップデート予告、新作情報などをまとめてお知らせしていきます。",
+        url: ""
       }
-      
     ];
 
-    // フェイク・リロードの長さ（ミリ秒）。0 にすると即表示になります
-    const FAKE_RELOAD_MS = 280;         // 一覧の読み込み時間
-    const ARTICLE_LOAD_MS = 280;        // 記事を開くときの読み込み時間
+    const FAKE_RELOAD_MS = 280;
+    const ARTICLE_LOAD_MS = 280;
 
     let selectedCategory = "すべて";
     let searchKeyword = "";
