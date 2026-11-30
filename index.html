@@ -262,6 +262,10 @@
       transform: translateY(-1px);
     }
 
+    .news-card[hidden] {
+      display: none;
+    }
+
     .news-meta {
       display: flex;
       align-items: center;
@@ -313,6 +317,11 @@
       margin: 0;
       font-size: 0.92rem;
       color: var(--muted);
+    }
+
+    /* 記事の本文・画像・リンク（HTMLデータ側） */
+    .article-full-body {
+      display: none;
     }
 
     .empty-state {
@@ -504,17 +513,63 @@
       />
     </section>
 
-    <!-- HTML側にも記事一覧のベース要素を用意 -->
+    <!-- =====================================================================
+         記事一覧（HTMLデータ）
+         記事を増やしたいときは <article class="news-card"> ～ </article> を
+         1ブロック丸ごとコピーして追加してください。
+         data-featured="true" にすると「注目」バッジが付きます。
+         ===================================================================== -->
     <section class="news-list" id="newsList" aria-live="polite">
-      <div class="loading-panel" aria-hidden="true">
-        <div class="loading-status">
-          <span class="line-spinner"></span>
-          <span>最新ニュースを読み込み中...</span>
+      <article class="news-card" data-id="2026-12-01-01" data-date="2026-12-01" data-category="新作ゲーム" data-featured="true" tabindex="0">
+        <div class="news-meta">
+          <time datetime="2026-12-01">2026-12-01</time>
+          <span class="tag">新作ゲーム</span>
+          <span class="badges"></span>
         </div>
-        <div class="skeleton-line title"></div>
-        <div class="skeleton-line desc"></div>
-      </div>
+        <h2 class="news-title">Ball Coliseumが登場！</h2>
+        <p class="news-summary">Ballを操作して、敵を落とすだけの新作ゲーム！</p>
+        <div class="article-full-body" data-image="Ball更新.png" data-caption="" data-url="https://winu-u0304.github.io/Ball-Coliseum/">ついにリリースされました！ぜひ公式サイトからプレイしてみてください！</div>
+      </article>
+
+      <article class="news-card" data-id="2026-11-27-02" data-date="2026-11-27" data-category="新作ゲーム" data-featured="true" tabindex="0">
+        <div class="news-meta">
+          <time datetime="2026-11-27">2026-11-27</time>
+          <span class="tag">新作ゲーム</span>
+          <span class="badges"></span>
+        </div>
+        <h2 class="news-title">Ball Coliseumが登場！</h2>
+        <p class="news-summary">Ballを操作して、敵を落とすだけの新作ゲーム！</p>
+        <div class="article-full-body" data-image="Ball更新.png" data-caption="" data-url="">シュールだけど面白い！Ball Coliseumが登場！
+ボールを操作して敵を落とせ！アイテムやコインを駆使して敵を落とそう！
+
+Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてください。ストーリー地図、フリー対戦、新モード、オンライン対戦、VTRモードがあり、老若男女、すべての人が楽しんで遊ぶことができます！</div>
+      </article>
+
+      <article class="news-card" data-id="2026-11-27-01" data-date="2026-11-27" data-category="アプデ予告" data-featured="false" tabindex="0">
+        <div class="news-meta">
+          <time datetime="2026-11-27">2026-11-27</time>
+          <span class="tag">アプデ予告</span>
+          <span class="badges"></span>
+        </div>
+        <h2 class="news-title">Winu-News 公開のお知らせ</h2>
+        <p class="news-summary">作っているゲームや勉強ツールの最新情報・アプデ予告をここから配信していきます。</p>
+        <div class="article-full-body" data-image="" data-caption="" data-url="">Winu-Newsを公開しました！
+今後はここで、公開中の勉強ツールやブラウザゲームのアップデート予告、新作情報などをまとめてお知らせしていきます。</div>
+      </article>
     </section>
+
+    <div class="loading-panel" id="listLoadingPanel" aria-hidden="true" style="display: none;">
+      <div class="loading-status">
+        <span class="line-spinner"></span>
+        <span>最新ニュースを読み込み中...</span>
+      </div>
+      <div class="skeleton-line title"></div>
+      <div class="skeleton-line desc"></div>
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display: none;">
+      条件に合うニュースが見つかりませんでした。
+    </div>
   </main>
 
   <!-- 全画面記事ビュー -->
@@ -542,48 +597,6 @@
   </footer>
 
   <script>
-    const NEWS_ARTICLES = [
-      {
-        id: "2026-12-01-01",
-        date: "2026-12-01",
-        category: "新作ゲーム",
-        featured: true,
-        title: "Ball Coliseumが登場！",
-        summary: "Ballを操作して、敵を落とすだけの新作ゲーム！",
-        imageUrl: "Ball更新.png",
-        imageCaption: "",
-        body: "ついにリリースされました！ぜひ公式サイトからプレイしてみてください！",
-        url: "https://winu-u0304.github.io/Ball-Coliseum/"
-      },
-      {
-        id: "2026-11-27-02",
-        date: "2026-11-27",
-        category: "新作ゲーム",
-        featured: true,
-        title: "Ball Coliseumが登場！",
-        summary: "Ballを操作して、敵を落とすだけの新作ゲーム！",
-        imageUrl: "Ball更新.png",
-        imageCaption: "",
-        body: `シュールだけど面白い！Ball Coliseumが登場！
-ボールを操作して敵を落とせ！アイテムやコインを駆使して敵を落とそう！
-
-Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてください。ストーリー地図、フリー対戦、新モード、オンライン対戦、VTRモードがあり、老若男女、すべての人が楽しんで遊ぶことができます！`,
-        url: ""
-      },
-      {
-        id: "2026-11-27-01",
-        date: "2026-11-27",
-        category: "アプデ予告",
-        featured: false,
-        title: "Winu-News 公開のお知らせ",
-        summary: "作っているゲームや勉強ツールの最新情報・アプデ予告をここから配信していきます。",
-        imageUrl: "",
-        imageCaption: "",
-        body: "Winu-Newsを公開しました！\n今後はここで、公開中の勉強ツールやブラウザゲームのアップデート予告、新作情報などをまとめてお知らせしていきます。",
-        url: ""
-      }
-    ];
-
     const FAKE_RELOAD_MS = 280;
     const ARTICLE_LOAD_MS = 280;
 
@@ -593,6 +606,8 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     let articleLoadTimer = null;
 
     const newsListEl = document.getElementById("newsList");
+    const listLoadingPanelEl = document.getElementById("listLoadingPanel");
+    const emptyStateEl = document.getElementById("emptyState");
     const filterRowEl = document.getElementById("filterRow");
     const searchInputEl = document.getElementById("searchInput");
     const refreshBtnEl = document.getElementById("refreshBtn");
@@ -601,6 +616,10 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     const fsContentEl = document.getElementById("fsContent");
     const backToListBtnEl = document.getElementById("backToListBtn");
 
+    function getArticleCards() {
+      return Array.from(newsListEl.querySelectorAll(".news-card"));
+    }
+
     function isNewArticle(dateStr) {
       const articleDate = new Date(dateStr + "T00:00:00");
       if (Number.isNaN(articleDate.getTime())) return false;
@@ -608,28 +627,32 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       return diffDays >= 0 && diffDays <= 3;
     }
 
-    function buildBadgesHtml(item) {
+    function buildBadgesHtml(dateStr, featured) {
       const badges = [];
-      if (item.featured) {
+      if (featured) {
         badges.push(`<span class="featured-badge">注目</span>`);
       }
-      if (isNewArticle(item.date)) {
+      if (isNewArticle(dateStr)) {
         badges.push(`<span class="new-badge">NEW</span>`);
       }
       return badges.join("");
     }
 
-    function renderListLoadingSkeleton() {
-      newsListEl.innerHTML = `
-        <div class="loading-panel" aria-hidden="true">
-          <div class="loading-status">
-            <span class="line-spinner"></span>
-            <span>最新ニュースを読み込み中...</span>
-          </div>
-          <div class="skeleton-line title"></div>
-          <div class="skeleton-line desc"></div>
-        </div>
-      `;
+    function hydrateCardBadges() {
+      getArticleCards().forEach((card) => {
+        const dateStr = card.dataset.date || "";
+        const featured = card.dataset.featured === "true";
+        const badgesEl = card.querySelector(".badges");
+        if (badgesEl) {
+          badgesEl.innerHTML = buildBadgesHtml(dateStr, featured);
+        }
+      });
+    }
+
+    function showListLoadingSkeleton() {
+      newsListEl.style.display = "none";
+      emptyStateEl.style.display = "none";
+      listLoadingPanelEl.style.display = "block";
     }
 
     function renderArticleLoadingSkeleton() {
@@ -648,51 +671,35 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     }
 
     function renderNewsListImmediately() {
+      listLoadingPanelEl.style.display = "none";
+      newsListEl.style.display = "grid";
+
       const keyword = searchKeyword.trim().toLowerCase();
+      const cards = getArticleCards();
 
-      const filtered = NEWS_ARTICLES
-        .filter((item) => {
-          const matchCategory = selectedCategory === "すべて" || item.category === selectedCategory;
-          const matchText =
-            !keyword ||
-            item.title.toLowerCase().includes(keyword) ||
-            item.summary.toLowerCase().includes(keyword) ||
-            item.body.toLowerCase().includes(keyword);
-          return matchCategory && matchText;
-        })
-        .sort((a, b) => b.date.localeCompare(a.date));
+      cards.sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
+      cards.forEach((card) => newsListEl.appendChild(card));
 
-      if (filtered.length === 0) {
-        newsListEl.innerHTML = `<div class="empty-state">条件に合うニュースが見つかりませんでした。</div>`;
-        return;
-      }
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const category = card.dataset.category || "";
+        const title = (card.querySelector(".news-title")?.textContent || "").toLowerCase();
+        const summary = (card.querySelector(".news-summary")?.textContent || "").toLowerCase();
+        const body = (card.querySelector(".article-full-body")?.textContent || "").toLowerCase();
 
-      newsListEl.innerHTML = filtered
-        .map((item) => {
-          return `
-            <article class="news-card" data-id="${escapeHtml(item.id)}" tabindex="0">
-              <div class="news-meta">
-                <span>${escapeHtml(item.date)}</span>
-                <span class="tag">${escapeHtml(item.category)}</span>
-                ${buildBadgesHtml(item)}
-              </div>
-              <h2 class="news-title">${escapeHtml(item.title)}</h2>
-              <p class="news-summary">${escapeHtml(item.summary)}</p>
-            </article>
-          `;
-        })
-        .join("");
+        const matchCategory = selectedCategory === "すべて" || category === selectedCategory;
+        const matchText =
+          !keyword ||
+          title.includes(keyword) ||
+          summary.includes(keyword) ||
+          body.includes(keyword);
 
-      newsListEl.querySelectorAll(".news-card").forEach((card) => {
-        const open = () => openFullscreenArticle(card.dataset.id);
-        card.addEventListener("click", open);
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            open();
-          }
-        });
+        const show = matchCategory && matchText;
+        card.hidden = !show;
+        if (show) visibleCount++;
       });
+
+      emptyStateEl.style.display = visibleCount === 0 ? "block" : "none";
     }
 
     function triggerListFakeReload() {
@@ -701,7 +708,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       }
 
       refreshBtnEl.classList.add("spinning");
-      renderListLoadingSkeleton();
+      showListLoadingSkeleton();
 
       listReloadTimer = setTimeout(() => {
         refreshBtnEl.classList.remove("spinning");
@@ -710,40 +717,49 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       }, FAKE_RELOAD_MS);
     }
 
-    function renderFullscreenArticleBody(item) {
-      const figureHtml = item.imageUrl
+    function renderFullscreenArticleBody(card) {
+      const dateStr = card.dataset.date || "";
+      const category = card.dataset.category || "";
+      const featured = card.dataset.featured === "true";
+      const title = card.querySelector(".news-title")?.textContent || "";
+      const bodyEl = card.querySelector(".article-full-body");
+      const bodyText = bodyEl?.textContent || "";
+      const imageUrl = bodyEl?.dataset.image || "";
+      const imageCaption = bodyEl?.dataset.caption || "";
+      const url = bodyEl?.dataset.url || "";
+
+      const figureHtml = imageUrl
         ? `
           <figure class="fs-figure">
-            <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.imageCaption || item.title)}" />
-            ${item.imageCaption ? `<figcaption class="fs-caption">${escapeHtml(item.imageCaption)}</figcaption>` : ""}
+            <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(imageCaption || title)}" />
+            ${imageCaption ? `<figcaption class="fs-caption">${escapeHtml(imageCaption)}</figcaption>` : ""}
           </figure>
         `
         : "";
 
-      const linkHtml = item.url
+      const linkHtml = url
         ? `
           <div class="fs-link-wrap">
-            <a class="fs-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">関連ページを開く</a>
+            <a class="fs-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">関連ページを開く</a>
           </div>
         `
         : "";
 
       fsContentEl.innerHTML = `
         <div class="news-meta">
-          <span>${escapeHtml(item.date)}</span>
-          <span class="tag">${escapeHtml(item.category)}</span>
-          ${buildBadgesHtml(item)}
+          <span>${escapeHtml(dateStr)}</span>
+          <span class="tag">${escapeHtml(category)}</span>
+          ${buildBadgesHtml(dateStr, featured)}
         </div>
-        <h1 class="fs-title" id="fsTitle">${escapeHtml(item.title)}</h1>
+        <h1 class="fs-title" id="fsTitle">${escapeHtml(title)}</h1>
         ${figureHtml}
-        <div class="fs-body">${escapeHtml(item.body)}</div>
+        <div class="fs-body">${escapeHtml(bodyText)}</div>
         ${linkHtml}
       `;
     }
 
-    function openFullscreenArticle(id) {
-      const item = NEWS_ARTICLES.find((n) => n.id === id);
-      if (!item) return;
+    function openFullscreenArticle(card) {
+      if (!card) return;
 
       if (articleLoadTimer) {
         clearTimeout(articleLoadTimer);
@@ -756,7 +772,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       backToListBtnEl.focus();
 
       articleLoadTimer = setTimeout(() => {
-        renderFullscreenArticleBody(item);
+        renderFullscreenArticleBody(card);
         fsScrollEl.scrollTop = 0;
         articleLoadTimer = null;
       }, ARTICLE_LOAD_MS);
@@ -780,6 +796,17 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
     }
+
+    getArticleCards().forEach((card) => {
+      const open = () => openFullscreenArticle(card);
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
 
     filterRowEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-btn");
@@ -823,6 +850,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       triggerListFakeReload();
     });
 
+    hydrateCardBadges();
     triggerListFakeReload();
   </script>
 </body>
