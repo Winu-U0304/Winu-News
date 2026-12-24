@@ -320,6 +320,38 @@
       color: var(--muted);
     }
 
+    /* もっと見るボタン */
+    .load-more-wrap {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .load-more-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .load-more-btn:hover {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .load-more-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     /* 記事の本文・画像・リンク（HTMLデータ側） */
     .article-full-body {
       display: none;
@@ -770,6 +802,11 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       </article>
     </section>
 
+    <div class="load-more-wrap" id="loadMoreWrap" style="display: none;">
+      <button class="load-more-btn" id="loadMoreBtn" type="button">もっと見る</button>
+      <div class="load-more-info" id="loadMoreInfo"></div>
+    </div>
+
     <div class="loading-panel" id="listLoadingPanel" aria-hidden="true" style="display: none;">
       <div class="loading-status">
         <span class="line-spinner"></span>
@@ -810,15 +847,20 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
   <script>
     const FAKE_RELOAD_MS = 280;
     const ARTICLE_LOAD_MS = 280;
+    const PAGE_SIZE = 10;
 
     let selectedCategory = "すべて";
     let searchKeyword = "";
+    let visibleLimit = PAGE_SIZE;
     let listReloadTimer = null;
     let articleLoadTimer = null;
 
     const newsListEl = document.getElementById("newsList");
     const listLoadingPanelEl = document.getElementById("listLoadingPanel");
     const emptyStateEl = document.getElementById("emptyState");
+    const loadMoreWrapEl = document.getElementById("loadMoreWrap");
+    const loadMoreBtnEl = document.getElementById("loadMoreBtn");
+    const loadMoreInfoEl = document.getElementById("loadMoreInfo");
     const filterRowEl = document.getElementById("filterRow");
     const searchInputEl = document.getElementById("searchInput");
     const refreshBtnEl = document.getElementById("refreshBtn");
@@ -862,6 +904,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
 
     function showListLoadingSkeleton() {
       newsListEl.style.display = "none";
+      loadMoreWrapEl.style.display = "none";
       emptyStateEl.style.display = "none";
       listLoadingPanelEl.style.display = "block";
     }
@@ -881,6 +924,18 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       `;
     }
 
+    function updateLoadMoreUi(matchedCount, shownCount) {
+      if (matchedCount <= PAGE_SIZE || shownCount >= matchedCount) {
+        loadMoreWrapEl.style.display = "none";
+        return;
+      }
+
+      const remaining = matchedCount - shownCount;
+      loadMoreWrapEl.style.display = "flex";
+      loadMoreBtnEl.textContent = `もっと見る（残り${remaining}件）`;
+      loadMoreInfoEl.textContent = `${shownCount} / ${matchedCount}件を表示中`;
+    }
+
     function renderNewsListImmediately() {
       listLoadingPanelEl.style.display = "none";
       newsListEl.style.display = "grid";
@@ -891,8 +946,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       cards.sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
       cards.forEach((card) => newsListEl.appendChild(card));
 
-      let visibleCount = 0;
-      cards.forEach((card) => {
+      const matchedCards = cards.filter((card) => {
         const category = card.dataset.category || "";
         const title = (card.querySelector(".news-title")?.textContent || "").toLowerCase();
         const summary = (card.querySelector(".news-summary")?.textContent || "").toLowerCase();
@@ -905,15 +959,22 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
           summary.includes(keyword) ||
           body.includes(keyword);
 
-        const show = matchCategory && matchText;
-        card.hidden = !show;
-        if (show) visibleCount++;
+        return matchCategory && matchText;
       });
 
-      emptyStateEl.style.display = visibleCount === 0 ? "block" : "none";
+      const shownCards = new Set(matchedCards.slice(0, visibleLimit));
+      cards.forEach((card) => {
+        card.hidden = !shownCards.has(card);
+      });
+
+      emptyStateEl.style.display = matchedCards.length === 0 ? "block" : "none";
+      updateLoadMoreUi(matchedCards.length, shownCards.size);
     }
 
-    function triggerListFakeReload() {
+    function triggerListFakeReload(resetLimit = false) {
+      if (resetLimit) {
+        visibleLimit = PAGE_SIZE;
+      }
       if (listReloadTimer) {
         clearTimeout(listReloadTimer);
       }
@@ -996,7 +1057,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       }
       fullscreenArticleEl.classList.remove("open");
       document.body.classList.remove("article-open");
-      triggerListFakeReload();
+      triggerListFakeReload(false);
     }
 
     function escapeHtml(str) {
@@ -1019,6 +1080,11 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       });
     });
 
+    loadMoreBtnEl.addEventListener("click", () => {
+      visibleLimit += PAGE_SIZE;
+      renderNewsListImmediately();
+    });
+
     filterRowEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-btn");
       if (!btn) return;
@@ -1026,15 +1092,16 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       filterRowEl.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       selectedCategory = btn.dataset.category;
-      triggerListFakeReload();
+      triggerListFakeReload(true);
     });
 
     searchInputEl.addEventListener("input", (e) => {
       searchKeyword = e.target.value;
+      visibleLimit = PAGE_SIZE;
       renderNewsListImmediately();
     });
 
-    refreshBtnEl.addEventListener("click", triggerListFakeReload);
+    refreshBtnEl.addEventListener("click", () => triggerListFakeReload(true));
 
     backToListBtnEl.addEventListener("click", closeFullscreenArticleWithReload);
 
@@ -1058,11 +1125,11 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       filterRowEl.querySelectorAll(".filter-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.category === "すべて");
       });
-      triggerListFakeReload();
+      triggerListFakeReload(true);
     });
 
     hydrateCardBadges();
-    triggerListFakeReload();
+    triggerListFakeReload(true);
   </script>
 </body>
 </html>
