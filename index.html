@@ -1,1146 +1,274 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="winu-u0304に関しての最新アプデや最新ゲームについていち早く情報を知れるサイトです。" />
-  <link rel="icon" href="News-Icon.png" />
-  <title>Winu-News</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="winu-songs.png">
+  <title>My Original Songs - winu-u0304</title>
+  <!-- Google Fontsから手書き風フォント「Yomogi」を読み込み -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f7f7f7;
-      --border: #141414;
-      --border-light: #dcdcdc;
-      --text: #141414;
-      --muted: #5c5c5c;
-      --accent: #141414;
-      --accent-text: #ffffff;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
+    /* 全体の背景 */
+    body {
+      font-family: "Yomogi", "Hiragino Kaku Gothic ProN", sans-serif;
+      background-color: #e9e6df;
+      color: #2c2c2c;
       margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-      line-height: 1.75;
+      padding: 30px 15px;
+      line-height: 1.9;
     }
 
-    body.article-open {
-      overflow: hidden;
+    /* メモ帳本体 */
+    .notebook {
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: #fffef9;
+      /* ノート風の横罫線と左の赤い縦ライン */
+      background-image:
+        linear-gradient(90deg, transparent 39px, #f2a7a7 39px, #f2a7a7 41px, transparent 41px),
+        linear-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 100% 100%, 100% 34px;
+      padding: 40px 30px 50px 60px;
+      border-radius: 4px;
+      box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.12);
+      border: 1px solid #dcd8ce;
     }
 
-    /* ヘッダー */
+    /* ヘッダー（タイトル部分） */
     header {
-      border-bottom: 2px solid var(--border);
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      border-bottom: 2px solid #555555;
+      padding-bottom: 12px;
+      margin-bottom: 32px;
     }
 
-    .header-inner {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 16px 20px;
+    .header-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-      text-decoration: none;
-      color: var(--text);
     }
 
-    .brand-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      border-left: 1px solid var(--border-light);
-      padding-left: 10px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .refresh-btn {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .refresh-btn:hover {
-      background: var(--surface);
-    }
-
-    .refresh-btn.spinning svg {
-      animation: spin 0.55s linear infinite;
-    }
-
-    .creator-badge {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      font-weight: 600;
-    }
-
-    /* メイン一覧コンテナ */
-    main {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 28px 20px 72px;
-    }
-
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-light);
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .filter-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .filter-btn:hover {
-      background: var(--surface);
-    }
-
-    .filter-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .search-box {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .search-box:focus {
-      outline: 2px solid var(--border);
-      outline-offset: 1px;
-    }
-
-    /* フェイク・リロード演出 */
-    .loading-panel {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      background: var(--bg);
-    }
-
-    .loading-panel.article-loading {
-      padding: 28px 22px;
-      margin-top: 8px;
-    }
-
-    .loading-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .line-spinner {
-      width: 15px;
-      height: 15px;
-      border: 2px solid var(--border-light);
-      border-top-color: var(--border);
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
-
-    .skeleton-line {
-      height: 12px;
-      border-radius: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      margin-bottom: 10px;
-      animation: pulse 0.7s ease-in-out infinite alternate;
-    }
-
-    .skeleton-line.title {
-      width: 65%;
-      height: 18px;
-    }
-
-    .skeleton-line.desc {
-      width: 90%;
-    }
-
-    .skeleton-line.short {
-      width: 55%;
-      margin-bottom: 0;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes pulse {
-      from {
-        opacity: 0.55;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    /* ニュース一覧カード */
-    .news-list {
-      display: grid;
-      gap: 14px;
-    }
-
-    .news-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px 20px;
-      background: var(--bg);
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.12s ease;
-    }
-
-    .news-card:hover {
-      background: var(--surface);
-      transform: translateY(-1px);
-    }
-
-    .news-card[hidden] {
-      display: none;
-    }
-
-    .news-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .tag {
-      border: 1px solid var(--border);
-      padding: 1px 8px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text);
-      background: var(--surface);
-    }
-
-    .new-badge {
-      background: var(--accent);
-      color: var(--accent-text);
-      padding: 1px 7px;
-      border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 800;
+    header h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      color: #222222;
       letter-spacing: 0.05em;
     }
 
-    .featured-badge {
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      padding: 1px 8px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+    .back-link {
+      font-size: 0.9rem;
+      color: #0284c7;
+      text-decoration: none;
+      border: 1px dashed #0284c7;
+      padding: 2px 10px;
+      border-radius: 12px;
+      transition: background-color 0.2s;
     }
 
-    .news-title {
-      margin: 0 0 6px;
-      font-size: 1.14rem;
-      font-weight: 700;
+    .back-link:hover {
+      background-color: #e0f2fe;
     }
 
-    .news-summary {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      color: #555555;
     }
 
-    /* もっと見るボタン */
-    .load-more-wrap {
-      margin-top: 24px;
+    /* 曲ごとのメモブロック */
+    .song-entry {
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px dashed #b0b8c4;
+    }
+
+    .song-entry:last-of-type {
+      border-bottom: none;
+      margin-bottom: 10px;
+    }
+
+    .song-header {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .load-more-btn {
-      appearance: none;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 10px 26px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .load-more-btn:hover {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .load-more-info {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* 記事の本文・画像・リンク（HTMLデータ側） */
-    .article-full-body {
-      display: none;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 16px;
-      border: 1px dashed var(--border-light);
-      border-radius: 10px;
-      color: var(--muted);
-    }
-
-    /* 全画面記事ビュー */
-    .fullscreen-article {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      background: var(--bg);
-      z-index: 100;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .fullscreen-article.open {
-      display: flex;
-    }
-
-    .fs-topbar {
-      border-bottom: 2px solid var(--border);
-      background: var(--bg);
-      flex-shrink: 0;
-    }
-
-    .fs-topbar-inner {
-      max-width: 840px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 8px;
     }
 
-    .back-btn {
-      appearance: none;
+    .song-title {
+      font-size: 1.45rem;
+      margin: 0;
+      color: #1e293b;
+    }
+
+    .song-title::before {
+      content: "♪ ";
+      color: #d97706;
+    }
+
+    .song-date {
+      font-size: 0.9rem;
+      color: #666666;
+    }
+
+    .song-desc {
+      font-size: 1.05rem;
+      color: #333333;
+      margin: 0 0 14px;
+    }
+
+    /* オーディオプレイヤー */
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 4px;
+    }
+
+    /* 歌詞アコーディオン */
+    .lyrics-box {
+      margin-top: 12px;
+    }
+
+    .lyrics-toggle {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      border: 1.5px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
       cursor: pointer;
-    }
-
-    .back-btn:hover {
-      background: var(--surface);
-    }
-
-    .fs-brand-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .fs-scroll {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .fs-content {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 36px 22px 96px;
-    }
-
-    .fs-title {
-      margin: 12px 0 20px;
-      font-size: clamp(1.5rem, 3.5vw, 2.15rem);
-      font-weight: 800;
-      line-height: 1.35;
-      letter-spacing: -0.01em;
-    }
-
-    .fs-figure {
-      margin: 0 0 28px;
-      border: 1px solid var(--border);
+      list-style: none;
+      font-size: 0.95rem;
+      color: #334155;
+      background-color: rgba(255, 255, 255, 0.75);
+      border: 1px dashed #94a3b8;
       border-radius: 10px;
-      overflow: hidden;
-      background: var(--surface);
+      padding: 3px 12px;
+      user-select: none;
+      transition: background-color 0.2s, border-color 0.2s;
     }
 
-    .fs-figure img {
-      display: block;
-      width: 100%;
-      max-height: 460px;
-      object-fit: cover;
-      border-bottom: 1px solid var(--border-light);
+    .lyrics-toggle::-webkit-details-marker {
+      display: none;
     }
 
-    .fs-caption {
-      padding: 10px 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
+    .lyrics-toggle:hover {
+      background-color: #f1f5f9;
+      border-color: #64748b;
     }
 
-    .fs-body {
-      white-space: pre-line;
-      font-size: 1rem;
-      line-height: 1.9;
-      color: var(--text);
-    }
-
-    .fs-link-wrap {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border-light);
-    }
-
-    .fs-link {
+    .lyrics-arrow {
       display: inline-block;
-      padding: 10px 18px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      text-decoration: none;
-      color: var(--accent-text);
-      background: var(--accent);
-      font-size: 0.9rem;
-      font-weight: 700;
+      color: #d97706;
+      transition: transform 0.2s;
     }
 
-    .fs-link:hover {
-      opacity: 0.9;
+    .lyrics-box[open] .lyrics-arrow {
+      transform: rotate(90deg);
     }
 
+    .lyrics-content {
+      margin: 10px 0 0;
+      padding: 12px 16px;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-left: 3px solid #d97706;
+      border-radius: 0 6px 6px 0;
+      white-space: pre-line;
+      font-size: 1.02rem;
+      color: #1e293b;
+    }
+
+    .lyrics-empty {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* フッター */
     footer {
-      text-align: center;
-      padding: 24px 16px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border-light);
+      text-align: right;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #666666;
+    }
+
+    footer a {
+      color: #666666;
+      text-decoration: underline;
     }
   </style>
-  <meta name="google-site-verification" content="vNgRrpb3UvoY39B0QklxDmnc73egTqjaeguz7IusimM" />
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <a class="brand" href="#" id="homeLink">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
-          <path d="M10 6h8" />
-          <path d="M10 10h8" />
-          <path d="M10 14h5" />
-        </svg>
-        <span class="brand-title">Winu-News</span>
-        <span class="brand-sub">アップデート・新作ゲーム・ツール情報</span>
-      </a>
-      <div class="header-right">
-        <button class="refresh-btn" id="refreshBtn" type="button" onclick="location.reload()" title="ニュースを更新">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-            <path d="M21 3v6h-6" />
-          </svg>
-          <span>更新</span>
-        </button>
-        <span class="creator-badge">by winu-u0304</span>
+
+  <div class="notebook">
+    <header>
+      <div class="header-top">
+        <h1>My Original Songs</h1>
+        <a href="https://winu-u0304.github.io/Winu-site/" class="back-link">← 公式サイトへ戻る</a>
       </div>
-    </div>
-  </header>
+      <p>自作曲メモ / ウィーヌ (winu-u0304)</p>
+    </header>
 
-  <main id="mainView">
-    <section class="controls" aria-label="ニュースの絞り込みと検索">
-      <div class="filter-row" id="filterRow">
-        <button class="filter-btn active" data-category="すべて">すべて</button>
-        <button class="filter-btn" data-category="アップデート">アップデート</button>
-        <button class="filter-btn" data-category="新作サイト">新作サイト</button>
-        <button class="filter-btn" data-category="サイト紹介">サイト紹介</button>
-        <button class="filter-btn" data-category="ツール">ツール</button>
-      </div>
-      <input
-        type="search"
-        id="searchInput"
-        class="search-box"
-        placeholder="キーワードで検索（例：クイズ、アプデ、掲示板、Winu-site）..."
-      />
-    </section>
+    <main>
+      <article class="song-entry">
+        <div class="song-header">
+          <h2 class="song-title">変わらない場所</h2>
+          <span class="song-date">2026.12</span>
+        </div>
 
-    <section class="news-list" id="newsList" aria-live="polite">
-      <article class="news-card" data-id="2026-12-25-01" data-date="2026-12-25" data-category="アップデート" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-24">2026-12-25</time>
-          <span class="tag">アップデート</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">ウィーヌの公式サイト（Winu-site）がクリスマス装飾されました！</h2>
-        <p class="news-summary">このニュースをクリックして実際に見てみよう！</p>
-        <div class="article-full-body" data-image="Site.png" data-caption="" data-url="https://winu-u0304.github.io/Winu-site/">下のリンクをクリックして、実際に装飾されたクリスマスのシーズングリーティングをご覧ください！！</div>
-      </article>
-      
-      <article class="news-card" data-id="2026-12-24-01" data-date="2026-12-24" data-category="新作サイト" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-24">2026-12-24</time>
-          <span class="tag">新作サイト</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">My Oliginal Songsが公式サイトに追加されました！</h2>
-        <p class="news-summary">自作の曲集がたくさんあるので、ぜひ聞いてみてください！</p>
-        <div class="article-full-body" data-image="Original-Songs.png" data-caption="" data-url="https://winu-u0304.github.io/Original-Songs/">ついにMy Oliginal Songsが公開されました！ぜひ聞いてみてください！</div>
+        <p class="song-desc">
+          最初に作った曲とは一転、バラード系の曲を制作してみました。
+        </p>
+
+        <audio controls src="Change.mp3">
+          お使いのブラウザはオーディオ再生に対応していません。
+        </audio>
+
+        <details class="lyrics-box">
+          <summary class="lyrics-toggle">
+            <span class="lyrics-arrow" aria-hidden="true">▷</span>
+            <span>歌詞を見る</span>
+          </summary>
+          <p class="lyrics-content lyrics-empty">歌詞は準備中です。</p>
+        </details>
       </article>
 
-      <article class="news-card" data-id="2026-12-22-01" data-date="2026-12-22" data-category="新作サイト" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-22">2026-12-22</time>
-          <span class="tag">新作サイト</span>
-          <span class="badges"></span>
+      <!-- ▼ 1曲目（曲を増やすときはこの .song-entry ブロックをコピー） ▼ -->
+      <article class="song-entry">
+        <div class="song-header">
+          <h2 class="song-title">First Snow</h2>
+          <span class="song-date">2026.12</span>
         </div>
-        <h2 class="news-title">My Oliginal Songsが公式サイトに追加されます！</h2>
-        <p class="news-summary">自作の曲集がたくさんあるので、ぜひ聞いてみてください！</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="">曲を初めてですが作ってみたので、ぜひ聞いてほしく、公式サイトに出すことになりました！
-        今のところは2曲制作しているので、公式サイトに追加される頃には3曲ほどリリースされた状態での公開となると思いますので、楽しみに待っていてください！
-        様々なジャンルの曲制作という形でやっております！</div>
+
+        <p class="song-desc">
+          初めて作ったオリジナル曲。冬の夜をイメージして制作しました。
+        </p>
+
+        <!-- ファイル名を First-Snow.mp3 に設定 -->
+        <audio controls src="First-Snow.mp3">
+          お使いのブラウザはオーディオ再生に対応していません。
+        </audio>
+
+        <details class="lyrics-box">
+          <summary class="lyrics-toggle">
+            <span class="lyrics-arrow" aria-hidden="true">▷</span>
+            <span>歌詞を見る</span>
+          </summary>
+          <p class="lyrics-content">夜空に溶ける
+白い吐息と
+静かに降る雪
+足跡残す
+冷たい風が
+ほほをかすめて
+初めての雪
+明日（あす）を照らす</p>
+        </details>
       </article>
+      <!-- ▲ 1曲目ここまで ▲ -->
+    </main>
 
-      <article class="news-card" data-id="2026-12-19-01" data-date="2026-12-19" data-category="サイト紹介" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-19">2026-12-19</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">氷上の大冒険（WinuGame）紹介ガイド</h2>
-        <p class="news-summary">プレイヤー情報の設定や背景変更、作るモードに対応した氷上アクションゲームを紹介。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/WinuGame/WinuGame.html">氷上の大冒険（WinuGame）紹介
-・概要：氷上を舞台にしたアクションゲームです。
-・主な機能：プレイヤー名の設定、背景画像変更、ゲームスタートに加えて「作るモード（設定）」を用意しています。
-・こんな人におすすめ：自分好みの見た目やルールで気軽に遊びたい人。</div>
-      </article>
+    <footer>
+      <a href="https://winu-u0304.github.io/Winu-site/">ウィーヌの公式サイト</a> | &copy; 2026 winu-u0304
+    </footer>
+  </div>
 
-      <article class="news-card" data-id="2026-12-19-02" data-date="2026-12-19" data-category="サイト紹介" data-featured="false" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-19">2026-12-19</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">WinuFind Portal（サイバー文字探しゲーム）紹介</h2>
-        <p class="news-summary">WinuFind 1・2をまとめて遊べるサイバー風の文字探しポータルです。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/WinuFind/">WinuFind Portal 紹介
-・概要：サイバーテイストの文字探しゲーム「WinuFind 1」「WinuFind 2」へアクセスできるポータルページです。
-・遊び方：短時間で集中力を試したいときの息抜きにおすすめです。</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-19-03" data-date="2026-12-19" data-category="サイト紹介" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-19">2026-12-19</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Cat逃亡 紹介＆操作ガイド</h2>
-        <p class="news-summary">飼い主の速度や制限時間を調整できる、PC・スマホ両対応の逃亡ゲームです。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/Cat/index.html">Cat逃亡 紹介
-・操作方法：
-  PC：移動（WASD / 矢印）、ダッシュ（Shift）、使用（Space）、切替（1-6）
-  スマホ：十字キー移動、ダッシュ/使用ボタン、スロットタップ
-・カスタマイズ：飼い主の速度（初期値1.5）や逃げる時間（初期値30）を設定してから開始できます。</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-19-04" data-date="2026-12-19" data-category="サイト紹介" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-19">2026-12-19</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Retro Brick Breaker - Complete Edition 紹介</h2>
-        <p class="news-summary">全50ステージ・実績・引き継ぎコードに対応したブロック崩し。次回作案内も掲載。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/BRICK-BREAKER/index.html">Retro Brick Breaker - Complete Edition 紹介
-・モード＆要素：ステージ攻略、サバイバル、チャレンジ、ショップ、実績／称号、追加パック、引き継ぎコード発行に対応。
-・ステージ構成：基本ステージからエターナル・宇宙戦・ボス戦まで幅広く収録。
-・お知らせ：続編「Retro BRICK BREAKER 2」の公開が案内されており、本作（1）は今後サービス終了予定とのことです。</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-19-05" data-date="2026-12-19" data-category="サイト紹介" data-featured="false" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-19">2026-12-19</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">超・初見殺し鬼畜ゲーム 極 紹介</h2>
-        <p class="news-summary">全36コース制覇を目指す高難度アクション。マップやタイムアタックも搭載。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/unpo/">超・初見殺し鬼畜ゲーム 極 紹介
-・概要：全36コースの制覇を目指す初見殺し系アクションゲームです。
-・モード：本編のほか、マップ確認やタイムアタック、データ消去メニューを備えています。</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-19-06" data-date="2026-12-19" data-category="サイト紹介" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-19">2026-12-19</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">犯人を追え！ 〜シティ・チェイス〜（Ver. 15）紹介</h2>
-        <p class="news-summary">警察・犯罪者・ヘリで街を駆け抜けるオープンシティ追跡アクション。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/Chase-the-Culprit-City-Chase-/">犯人を追え！ 〜シティ・チェイス〜 紹介
-・概要：山に囲まれた街で、地上と空から逃走車を追うアクションゲーム（Ver. 15）。
-・遊び方：警察官としての追跡、犯罪者としての逃走、ヘリでの捜索を選択可能。プレイ記録や実績・トロフィー、紹介動画も確認できます。</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-11-01" data-date="2026-12-11" data-category="サイト紹介" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-11">2026-12-11</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Winu-site（ウィーヌの公式サイト）全体紹介＆掲示板機能ガイド</h2>
-        <p class="news-summary">公式サイトの構成や作品一覧、そして追加された掲示板の使い方をまとめて紹介します。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/Winu-site/">Winu-site（ウィーヌの公式サイト）全体紹介
-1. サイト全体の構成とメニュー
-固定ヘッダーから各セクションへスムーズに移動できます。
-・ホーム：サイトの概要案内
-・プロフィール：制作者「ウィーヌ」の紹介（趣味・特技やひとこと）
-・Winu-U ニュース：アップデート情報や新作公開情報へのリンク（Winu-News）
-・過去のゲーム作品：これまでに制作したゲームや便利ツールのカード一覧
-・掲示板：メッセージを投稿したり、みんなの投稿を見たりできるエリア
-・バグ報告・連絡：不具合報告や意見を送れる専用フォームへのリンク
-
-2. 掲載されている主な作品・ツール
-カードをクリックすると各ページが開きます。
-・ゲーム作品：氷上の大冒険、Catの逃亡、BRICK-BREAKER1、超・初見殺し鬼畜ゲーム 極、犯人を追え！～シティ・チェイス～、Ball Coliseum
-・便利ツール・学習系：WinuFind、お絵かきサイト、カレンダー記述メモ付、Q and F Maker、中学校総復習暗記ポータル
-
-3. Winu-site 掲示板の機能について
-・メッセージ投稿：「テキストを追加する」から投稿画面を開き、テキストを入力して追加できます（最大300文字）。
-・名前設定・匿名対応：名前欄は任意で、未入力の場合は自動的に「匿名」として投稿されます（最大25文字）。
-・連投制限：短時間の連続投稿を防ぐため、投稿後15秒間のクールダウンが設けられています。
-・プレビューと全画面表示：サイト上の掲示板エリアでは最新3件をプレビュー表示し、「もっと見る」や「テキストを追加する」から全画面モードで一覧確認や投稿ができます。
-・管理者機能：全画面表示下部の「管理者メニュー」からログインすると、投稿ごとの「削除」ボタンが使えるようになります。</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-02-10" data-date="2026-12-10" data-category="アップデート" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-10">2026-12-10</time>
-          <span class="tag">アップデート</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Winu-site、ウィーヌの公式サイトに掲示板が追加されました！</h2>
-        <p class="news-summary">掲示板で様々なことをのせたりできます！ぜひ一度試してみてください！</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://winu-u0304.github.io/Winu-site/">Winu-siteに掲示板機能が追加されました！
-「テキストを追加する」からメッセージを追加でき（最大300文字・名前未入力時は「匿名」）、15秒の連投制限や「もっと見る」での全画面表示にも対応しています。ぜひ一度試してみてください！</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-02-08" data-date="2026-12-08" data-category="サイト紹介" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-08">2026-12-08</time>
-          <span class="tag">サイト紹介</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Ball Coliseumの全体紹介＆遊び方ガイドです！</h2>
-        <p class="news-summary">Ball Coliseumのルール・操作方法・アイテム・属性・モードまでまとめて確認できます！</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://illustcenter.com/wp-content/uploads/2021/12/rdesign_09753.png">Ball Coliseum 攻略＆ゲーム説明ガイド
-1. 勝利条件と基本ルール
-リング（枠）の外へ相手を落とす RING OUT で勝利
-相手の動きを完全に止めてゲージを100%にする 完全停止KO でも勝利
-移動入力をするまでは試合が始まらないので、まずは落ち着いて周囲とリング端の位置を確認しよう
-コインを集めると移動速度（SPD）と吹っ飛ばし力（PWR）が強化される（最大30枚）
-試合に勝つとコイン報酬を獲得でき、ガレージでスキンの購入やカスタム設定が可能
-
-2. 基本操作と立ち回り
-移動（WASD / 矢印キー）：リング中央寄りを意識し、端で押し込まれないように立ち回る
-ジャンプ（Space）：着地で完全停止ゲージをリセットでき、床のギミックや突進の回避にも役立つ
-攻撃（左クリック長押し→離す）：投てき系アイテムはチャージ量で弾速と威力が変化
-シールド（右クリック長押し）：最大3.0秒展開可能。攻撃や体当たりをほぼ無効化できるが、解除や切れ目から15秒のクールダウンに入る
-必殺技（Qキー / ゲージ100%）：攻撃ヒットやコイン取得でゲージが溜まり、満タンで強力な属性必殺技を発動可能
-
-3. アイテム活用法（最大2枠）
-タイヤ / ボウリング球 / 爆弾：相手をリング外へ弾き飛ばす主力アイテム。爆弾は範囲攻撃なので自爆に注意
-氷ブロック / スライム：相手の足を止めたり減速させたりして、リング際での追撃や完全停止KOにつなげやすい
-ブースト缶：一定時間スピードと吹っ飛ばし力がアップ。攻め込みや危険地帯からの離脱に便利
-チェンジ / スチール：手持ちアイテムの交換や奪取が可能。相手の強力なアイテムを奪う逆転要素になる
-空から降ってくるアイテムやコインは、落下地点を先読みして早めに回収しよう
-
-4. 属性ごとの特徴と選び方
-🔥 炎属性：吹っ飛ばし力が高く、攻撃時の追撃力に優れる。リング外へ押し切りたいときにおすすめ
-❄️ 氷属性：相手を減速させやすく、動きを封じてペースを握りやすい
-⚡ 雷属性：停止ゲージ蓄積や衝撃を絡めた妨害が得意で、相手の行動を崩しやすい
-🌪️ 風属性：移動速度に優れ、相手を浮かせるような挙動で位置取りやコンボをつなぎやすい
-
-5. モード別・上級テクニック
-ストーリー地図：Stage 1〜4 を順番に攻略。相手のスピードや押し込みが強くなる後半ほどシールドの使いどころが重要
-縮小リング：時間経過でリングが狭くなるため、序盤から中央付近をキープして相手を端へ追い込むのが有効
-ギミックチャレンジ：発生したスローゾーンを踏まないよう移動ルートを選びつつ、相手を誘導しよう
-サバイバル / ボスラッシュ：連戦モードでは無理な被弾を避け、ゲージ管理とアイテム温存を意識すると安定しやすい
-シールドの駆け引き：相手の攻撃や必殺技のタイミングに合わせて展開し、クールダウン中は無理に接近せず距離を取ろう
-試合中に迷ったら ESCキー で一時中断し、操作や状況を整えてから再開しよう</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-08-02" data-date="2026-12-08" data-category="アップデート" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-08">2026-12-08</time>
-          <span class="tag">アップデート</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Ball Coliseumのアイテムリアルアップデートが今年のうちにされることが決まりました。</h2>
-        <p class="news-summary">Ball coliseumは今まではシンプルな殺風景でしたが、効果にも注目し、様々なアイテムなどがリアルになります！</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://illustcenter.com/wp-content/uploads/2021/12/rdesign_09753.png">アップデートは約1か月後になる予定ですが、楽しみに待っていてください！</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-02-01" data-date="2026-12-02" data-category="アップデート" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-02">2026-12-02</time>
-          <span class="tag">アップデート</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Ball coliseumにリアル3dが追加！</h2>
-        <p class="news-summary">Ball coliseumは今まではシンプルな殺風景でしたが、効果にも注目し、様々なアイテムなどがリアルになります！</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="https://illustcenter.com/wp-content/uploads/2021/12/rdesign_09753.png">アップデートは約1か月後になる予定ですが、楽しみに待っていてください！</div>
-      </article>
-
-      <article class="news-card" data-id="2026-12-01-01" data-date="2026-12-01" data-category="新作サイト" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-12-01">2026-12-01</time>
-          <span class="tag">新作サイト</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Ball Coliseumが登場！</h2>
-        <p class="news-summary">Ballを操作して、敵を落とすだけの新作ゲーム！</p>
-        <div class="article-full-body" data-image="Ball更新.png" data-caption="" data-url="https://winu-u0304.github.io/Ball-Coliseum/">ついにリリースされました！ぜひ公式サイトからプレイしてみてください！</div>
-      </article>
-
-      <article class="news-card" data-id="2026-11-27-02" data-date="2026-11-27" data-category="新作サイト" data-featured="true" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-11-27">2026-11-27</time>
-          <span class="tag">新作サイト</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Ball Coliseumが登場！</h2>
-        <p class="news-summary">Ballを操作して、敵を落とすだけの新作ゲーム！</p>
-        <div class="article-full-body" data-image="Ball更新.png" data-caption="" data-url="">シュールだけど面白い！Ball Coliseumが登場！
-ボールを操作して敵を落とせ！アイテムやコインを駆使して敵を落とそう！
-
-Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてください。ストーリー地図、フリー対戦、新モード、オンライン対戦、VTRモードがあり、老若男女、すべての人が楽しんで遊ぶことができます！</div>
-      </article>
-
-      <article class="news-card" data-id="2026-11-27-01" data-date="2026-11-27" data-category="アップデート" data-featured="false" tabindex="0">
-        <div class="news-meta">
-          <time datetime="2026-11-27">2026-11-27</time>
-          <span class="tag">アップデート</span>
-          <span class="badges"></span>
-        </div>
-        <h2 class="news-title">Winu-News 公開のお知らせ</h2>
-        <p class="news-summary">作っているゲームや勉強ツールの最新情報・アップデートをここから配信していきます。</p>
-        <div class="article-full-body" data-image="" data-caption="" data-url="">Winu-Newsを公開しました！
-今後はここで、公開中の勉強ツールやブラウザゲームのアップデート、新作情報などをまとめてお知らせしていきます。</div>
-      </article>
-    </section>
-
-    <div class="load-more-wrap" id="loadMoreWrap" style="display: none;">
-      <button class="load-more-btn" id="loadMoreBtn" type="button">もっと見る</button>
-      <div class="load-more-info" id="loadMoreInfo"></div>
-    </div>
-
-    <div class="loading-panel" id="listLoadingPanel" aria-hidden="true" style="display: none;">
-      <div class="loading-status">
-        <span class="line-spinner"></span>
-        <span>最新ニュースを読み込み中...</span>
-      </div>
-      <div class="skeleton-line title"></div>
-      <div class="skeleton-line desc"></div>
-    </div>
-
-    <div class="empty-state" id="emptyState" style="display: none;">
-      条件に合うニュースが見つかりませんでした。
-    </div>
-  </main>
-
-  <article class="fullscreen-article" id="fullscreenArticle" aria-modal="true" aria-labelledby="fsTitle">
-    <div class="fs-topbar">
-      <div class="fs-topbar-inner">
-        <button class="back-btn" id="backToListBtn" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 12H5" />
-            <path d="m12 19-7-7 7-7" />
-          </svg>
-          <span>一覧に戻る</span>
-        </button>
-        <span class="fs-brand-label">Winu-News</span>
-      </div>
-    </div>
-
-    <div class="fs-scroll" id="fsScroll">
-      <div class="fs-content" id="fsContent"></div>
-    </div>
-  </article>
-
-  <footer>
-    Winu-News — winu-u0304
-  </footer>
-
-  <script>
-    const FAKE_RELOAD_MS = 280;
-    const ARTICLE_LOAD_MS = 280;
-    const PAGE_SIZE = 10;
-
-    let selectedCategory = "すべて";
-    let searchKeyword = "";
-    let visibleLimit = PAGE_SIZE;
-    let listReloadTimer = null;
-    let articleLoadTimer = null;
-
-    const newsListEl = document.getElementById("newsList");
-    const listLoadingPanelEl = document.getElementById("listLoadingPanel");
-    const emptyStateEl = document.getElementById("emptyState");
-    const loadMoreWrapEl = document.getElementById("loadMoreWrap");
-    const loadMoreBtnEl = document.getElementById("loadMoreBtn");
-    const loadMoreInfoEl = document.getElementById("loadMoreInfo");
-    const filterRowEl = document.getElementById("filterRow");
-    const searchInputEl = document.getElementById("searchInput");
-    const refreshBtnEl = document.getElementById("refreshBtn");
-    const fullscreenArticleEl = document.getElementById("fullscreenArticle");
-    const fsScrollEl = document.getElementById("fsScroll");
-    const fsContentEl = document.getElementById("fsContent");
-    const backToListBtnEl = document.getElementById("backToListBtn");
-
-    function getArticleCards() {
-      return Array.from(newsListEl.querySelectorAll(".news-card"));
-    }
-
-    function isNewArticle(dateStr) {
-      const articleDate = new Date(dateStr + "T00:00:00");
-      if (Number.isNaN(articleDate.getTime())) return false;
-      const diffDays = (Date.now() - articleDate.getTime()) / (1000 * 60 * 60 * 24);
-      return diffDays >= 0 && diffDays <= 3;
-    }
-
-    function buildBadgesHtml(dateStr, featured) {
-      const badges = [];
-      if (featured) {
-        badges.push(`<span class="featured-badge">注目</span>`);
-      }
-      if (isNewArticle(dateStr)) {
-        badges.push(`<span class="new-badge">NEW</span>`);
-      }
-      return badges.join("");
-    }
-
-    function hydrateCardBadges() {
-      getArticleCards().forEach((card) => {
-        const dateStr = card.dataset.date || "";
-        const featured = card.dataset.featured === "true";
-        const badgesEl = card.querySelector(".badges");
-        if (badgesEl) {
-          badgesEl.innerHTML = buildBadgesHtml(dateStr, featured);
-        }
-      });
-    }
-
-    function showListLoadingSkeleton() {
-      newsListEl.style.display = "none";
-      loadMoreWrapEl.style.display = "none";
-      emptyStateEl.style.display = "none";
-      listLoadingPanelEl.style.display = "block";
-    }
-
-    function renderArticleLoadingSkeleton() {
-      fsContentEl.innerHTML = `
-        <div class="loading-panel article-loading" aria-hidden="true">
-          <div class="loading-status">
-            <span class="line-spinner"></span>
-            <span>記事を読み込み中...</span>
-          </div>
-          <div class="skeleton-line title"></div>
-          <div class="skeleton-line desc"></div>
-          <div class="skeleton-line desc"></div>
-          <div class="skeleton-line short"></div>
-        </div>
-      `;
-    }
-
-    function updateLoadMoreUi(matchedCount, shownCount) {
-      if (matchedCount <= PAGE_SIZE || shownCount >= matchedCount) {
-        loadMoreWrapEl.style.display = "none";
-        return;
-      }
-
-      const remaining = matchedCount - shownCount;
-      loadMoreWrapEl.style.display = "flex";
-      loadMoreBtnEl.textContent = `もっと見る（残り${remaining}件）`;
-      loadMoreInfoEl.textContent = `${shownCount} / ${matchedCount}件を表示中`;
-    }
-
-    function renderNewsListImmediately() {
-      listLoadingPanelEl.style.display = "none";
-      newsListEl.style.display = "grid";
-
-      const keyword = searchKeyword.trim().toLowerCase();
-      const cards = getArticleCards();
-
-      cards.sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
-      cards.forEach((card) => newsListEl.appendChild(card));
-
-      const matchedCards = cards.filter((card) => {
-        const category = card.dataset.category || "";
-        const title = (card.querySelector(".news-title")?.textContent || "").toLowerCase();
-        const summary = (card.querySelector(".news-summary")?.textContent || "").toLowerCase();
-        const body = (card.querySelector(".article-full-body")?.textContent || "").toLowerCase();
-
-        const matchCategory = selectedCategory === "すべて" || category === selectedCategory;
-        const matchText =
-          !keyword ||
-          title.includes(keyword) ||
-          summary.includes(keyword) ||
-          body.includes(keyword);
-
-        return matchCategory && matchText;
-      });
-
-      const shownCards = new Set(matchedCards.slice(0, visibleLimit));
-      cards.forEach((card) => {
-        card.hidden = !shownCards.has(card);
-      });
-
-      emptyStateEl.style.display = matchedCards.length === 0 ? "block" : "none";
-      updateLoadMoreUi(matchedCards.length, shownCards.size);
-    }
-
-    function triggerListFakeReload(resetLimit = false) {
-      if (resetLimit) {
-        visibleLimit = PAGE_SIZE;
-      }
-      if (listReloadTimer) {
-        clearTimeout(listReloadTimer);
-      }
-
-      refreshBtnEl.classList.add("spinning");
-      showListLoadingSkeleton();
-
-      listReloadTimer = setTimeout(() => {
-        refreshBtnEl.classList.remove("spinning");
-        renderNewsListImmediately();
-        listReloadTimer = null;
-      }, FAKE_RELOAD_MS);
-    }
-
-    function renderFullscreenArticleBody(card) {
-      const dateStr = card.dataset.date || "";
-      const category = card.dataset.category || "";
-      const featured = card.dataset.featured === "true";
-      const title = card.querySelector(".news-title")?.textContent || "";
-      const bodyEl = card.querySelector(".article-full-body");
-      const bodyText = bodyEl?.textContent || "";
-      const imageUrl = bodyEl?.dataset.image || "";
-      const imageCaption = bodyEl?.dataset.caption || "";
-      const url = bodyEl?.dataset.url || "";
-
-      const figureHtml = imageUrl
-        ? `
-          <figure class="fs-figure">
-            <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(imageCaption || title)}" />
-            ${imageCaption ? `<figcaption class="fs-caption">${escapeHtml(imageCaption)}</figcaption>` : ""}
-          </figure>
-        `
-        : "";
-
-      const linkHtml = url
-        ? `
-          <div class="fs-link-wrap">
-            <a class="fs-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">関連ページを開く</a>
-          </div>
-        `
-        : "";
-
-      fsContentEl.innerHTML = `
-        <div class="news-meta">
-          <span>${escapeHtml(dateStr)}</span>
-          <span class="tag">${escapeHtml(category)}</span>
-          ${buildBadgesHtml(dateStr, featured)}
-        </div>
-        <h1 class="fs-title" id="fsTitle">${escapeHtml(title)}</h1>
-        ${figureHtml}
-        <div class="fs-body">${escapeHtml(bodyText)}</div>
-        ${linkHtml}
-      `;
-    }
-
-    function openFullscreenArticle(card) {
-      if (!card) return;
-
-      if (articleLoadTimer) {
-        clearTimeout(articleLoadTimer);
-      }
-
-      fullscreenArticleEl.classList.add("open");
-      document.body.classList.add("article-open");
-      fsScrollEl.scrollTop = 0;
-      renderArticleLoadingSkeleton();
-      backToListBtnEl.focus();
-
-      articleLoadTimer = setTimeout(() => {
-        renderFullscreenArticleBody(card);
-        fsScrollEl.scrollTop = 0;
-        articleLoadTimer = null;
-      }, ARTICLE_LOAD_MS);
-    }
-
-    function closeFullscreenArticleWithReload() {
-      if (articleLoadTimer) {
-        clearTimeout(articleLoadTimer);
-        articleLoadTimer = null;
-      }
-      fullscreenArticleEl.classList.remove("open");
-      document.body.classList.remove("article-open");
-      triggerListFakeReload(false);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    getArticleCards().forEach((card) => {
-      const open = () => openFullscreenArticle(card);
-      card.addEventListener("click", open);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
-      });
-    });
-
-    loadMoreBtnEl.addEventListener("click", () => {
-      visibleLimit += PAGE_SIZE;
-      renderNewsListImmediately();
-    });
-
-    filterRowEl.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-
-      filterRowEl.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      selectedCategory = btn.dataset.category;
-      triggerListFakeReload(true);
-    });
-
-    searchInputEl.addEventListener("input", (e) => {
-      searchKeyword = e.target.value;
-      visibleLimit = PAGE_SIZE;
-      renderNewsListImmediately();
-    });
-
-    refreshBtnEl.addEventListener("click", () => triggerListFakeReload(true));
-
-    backToListBtnEl.addEventListener("click", closeFullscreenArticleWithReload);
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && fullscreenArticleEl.classList.contains("open")) {
-        closeFullscreenArticleWithReload();
-      }
-    });
-
-    document.getElementById("homeLink").addEventListener("click", (e) => {
-      e.preventDefault();
-      if (articleLoadTimer) {
-        clearTimeout(articleLoadTimer);
-        articleLoadTimer = null;
-      }
-      fullscreenArticleEl.classList.remove("open");
-      document.body.classList.remove("article-open");
-      selectedCategory = "すべて";
-      searchKeyword = "";
-      searchInputEl.value = "";
-      filterRowEl.querySelectorAll(".filter-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.category === "すべて");
-      });
-      triggerListFakeReload(true);
-    });
-
-    hydrateCardBadges();
-    triggerListFakeReload(true);
-  </script>
 </body>
 </html>
