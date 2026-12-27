@@ -358,6 +358,12 @@
       letter-spacing: 0.04em;
     }
 
+    .views-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
     .news-title {
       margin: 0 0 6px;
       font-size: 1.14rem;
@@ -568,7 +574,7 @@
         <span class="brand-sub">アップデート・新作ゲーム・ツール情報</span>
       </a>
       <div class="header-right">
-        <button class="refresh-btn" id="refreshBtn" type="button" onclick="location.reload()" title="ニュースを更新">
+        <button class="refresh-btn" id="refreshBtn" type="button" title="ニュースを更新">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
             <path d="M21 3v6h-6" />
@@ -608,7 +614,6 @@
     </section>
 
     <section class="news-list" id="newsList" aria-live="polite">
-      <!-- 記事カードは元のまま -->
       <article class="news-card" data-id="2026-12-27-02" data-date="2026-12-27" data-category="アップデート" data-featured="true" tabindex="0">
         <div class="news-meta">
           <time datetime="2026-12-27">2026-12-27</time>
@@ -620,7 +625,7 @@
         <div class="article-full-body" data-image="Ball更新.png" data-caption="" data-url="https://winu-u0304.github.io/Ball-Coliseum/">Ball Coliseumのアップデートの際に不具合が生じたため、今後のアップデート企画がなくなりました。
           今後は、アップデートはされないものの、引き続き楽しんでもらえれたらなと思います！下のリンクからいつでも遊べるので、ぜひ遊んでみてください！</div>
       </article>
-      
+
       <article class="news-card" data-id="2026-12-27-01" data-date="2026-12-27" data-category="アップデート" data-featured="true" tabindex="0">
         <div class="news-meta">
           <time datetime="2026-12-27">2026-12-27</time>
@@ -632,7 +637,7 @@
         <div class="article-full-body" data-image="shogatu.jpg" data-caption="" data-url="https://winu-u0304.github.io/Winu-site/">ウィーヌの公式サイト（Winu-site）がクリスマス装飾が終了しました！
           そして、年末ということで、正月装飾が入る予定です！ぜひ、楽しみにしていてください！</div>
       </article>
-      
+
       <article class="news-card" data-id="2026-12-25-01" data-date="2026-12-25" data-category="アップデート" data-featured="true" tabindex="0">
         <div class="news-meta">
           <time datetime="2026-12-25">2026-12-25</time>
@@ -643,7 +648,7 @@
         <p class="news-summary">このニュースをクリックして実際に見てみよう！</p>
         <div class="article-full-body" data-image="Site.png" data-caption="" data-url="https://winu-u0304.github.io/Winu-site/">下のリンクをクリックして、実際に装飾されたクリスマスのシーズングリーティングをご覧ください！！</div>
       </article>
-      
+
       <article class="news-card" data-id="2026-12-24-01" data-date="2026-12-24" data-category="新作サイト" data-featured="true" tabindex="0">
         <div class="news-meta">
           <time datetime="2026-12-24">2026-12-24</time>
@@ -940,10 +945,24 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     Winu-News — winu-u0304
   </footer>
 
-  <script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // ★ 自分の Supabase プロジェクトの値に書き換える
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const HAS_SUPABASE =
+      !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+
+    const supabase = HAS_SUPABASE
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     const FAKE_RELOAD_MS = 280;
     const ARTICLE_LOAD_MS = 280;
     const PAGE_SIZE = 10;
+    const TOP_FEATURED_COUNT = 3;
 
     let selectedCategory = "すべて";
     let selectedSort = "newest"; // "newest" | "oldest" | "featured"
@@ -951,6 +970,10 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     let visibleLimit = PAGE_SIZE;
     let listReloadTimer = null;
     let articleLoadTimer = null;
+
+    const viewCounts = new Map(); // article_id -> number
+    let onlineFeaturedIds = new Set();
+    let hasOnlineViews = false;
 
     const newsListEl = document.getElementById("newsList");
     const listLoadingPanelEl = document.getElementById("listLoadingPanel");
@@ -971,6 +994,19 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       return Array.from(newsListEl.querySelectorAll(".news-card"));
     }
 
+    function getCardViews(card) {
+      const id = card.dataset.id || "";
+      return viewCounts.get(id) ?? 0;
+    }
+
+    function isCardFeatured(card) {
+      const id = card.dataset.id || "";
+      if (hasOnlineViews) {
+        return onlineFeaturedIds.has(id);
+      }
+      return card.dataset.featured === "true";
+    }
+
     function compareDateAndIdDesc(a, b) {
       const dateCmp = (b.dataset.date || "").localeCompare(a.dataset.date || "");
       if (dateCmp !== 0) return dateCmp;
@@ -989,6 +1025,11 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
           return compareDateAndIdAsc(a, b);
         }
         if (sortMode === "featured") {
+          if (hasOnlineViews) {
+            const viewDiff = getCardViews(b) - getCardViews(a);
+            if (viewDiff !== 0) return viewDiff;
+            return compareDateAndIdDesc(a, b);
+          }
           const aFeatured = a.dataset.featured === "true" ? 1 : 0;
           const bFeatured = b.dataset.featured === "true" ? 1 : 0;
           if (bFeatured !== aFeatured) return bFeatured - aFeatured;
@@ -1005,9 +1046,10 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       return diffDays >= 0 && diffDays <= 3;
     }
 
-    function buildBadgesHtml(dateStr, featured) {
+    function buildBadgesHtml(card) {
+      const dateStr = card.dataset.date || "";
       const badges = [];
-      if (featured) {
+      if (isCardFeatured(card)) {
         badges.push(`<span class="featured-badge">注目</span>`);
       }
       if (isNewArticle(dateStr)) {
@@ -1018,13 +1060,82 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
 
     function hydrateCardBadges() {
       getArticleCards().forEach((card) => {
-        const dateStr = card.dataset.date || "";
-        const featured = card.dataset.featured === "true";
         const badgesEl = card.querySelector(".badges");
         if (badgesEl) {
-          badgesEl.innerHTML = buildBadgesHtml(dateStr, featured);
+          badgesEl.innerHTML = buildBadgesHtml(card);
+        }
+
+        const metaEl = card.querySelector(".news-meta");
+        if (metaEl) {
+          let viewsEl = metaEl.querySelector(".views-meta");
+          if (hasOnlineViews) {
+            if (!viewsEl) {
+              viewsEl = document.createElement("span");
+              viewsEl.className = "views-meta";
+              metaEl.appendChild(viewsEl);
+            }
+            viewsEl.textContent = `${getCardViews(card).toLocaleString()} views`;
+          } else if (viewsEl) {
+            viewsEl.remove();
+          }
         }
       });
+    }
+
+    function recomputeOnlineFeatured() {
+      const cards = getArticleCards();
+      const ranked = [...cards]
+        .map((card) => ({ id: card.dataset.id || "", views: getCardViews(card), card }))
+        .filter((item) => item.views > 0)
+        .sort((a, b) => {
+          if (b.views !== a.views) return b.views - a.views;
+          return compareDateAndIdDesc(a.card, b.card);
+        });
+
+      onlineFeaturedIds = new Set(ranked.slice(0, TOP_FEATURED_COUNT).map((item) => item.id));
+    }
+
+    async function fetchViewCountsFromSupabase() {
+      if (!supabase) return;
+
+      const { data, error } = await supabase
+        .from("article_views")
+        .select("article_id, views")
+        .order("views", { ascending: false });
+
+      if (error || !Array.isArray(data)) return;
+
+      viewCounts.clear();
+      data.forEach((row) => {
+        viewCounts.set(row.article_id, Number(row.views) || 0);
+      });
+
+      hasOnlineViews = true;
+      recomputeOnlineFeatured();
+      hydrateCardBadges();
+      renderNewsListImmediately();
+    }
+
+    async function recordArticleView(articleId) {
+      if (!supabase || !articleId) return;
+
+      const key = `winu_news_viewed_${articleId}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+
+      const { data, error } = await supabase.rpc("increment_article_views", {
+        p_article_id: articleId
+      });
+
+      if (!error) {
+        if (typeof data === "number") {
+          viewCounts.set(articleId, data);
+          hasOnlineViews = true;
+          recomputeOnlineFeatured();
+          hydrateCardBadges();
+        }
+        await fetchViewCountsFromSupabase();
+      }
     }
 
     function showListLoadingSkeleton() {
@@ -1115,13 +1226,15 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     function renderFullscreenArticleBody(card) {
       const dateStr = card.dataset.date || "";
       const category = card.dataset.category || "";
-      const featured = card.dataset.featured === "true";
       const title = card.querySelector(".news-title")?.textContent || "";
       const bodyEl = card.querySelector(".article-full-body");
       const bodyText = bodyEl?.textContent || "";
       const imageUrl = bodyEl?.dataset.image || "";
       const imageCaption = bodyEl?.dataset.caption || "";
       const url = bodyEl?.dataset.url || "";
+      const viewsHtml = hasOnlineViews
+        ? `<span class="views-meta">${getCardViews(card).toLocaleString()} views</span>`
+        : "";
 
       const figureHtml = imageUrl
         ? `
@@ -1144,7 +1257,8 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
         <div class="news-meta">
           <span>${escapeHtml(dateStr)}</span>
           <span class="tag">${escapeHtml(category)}</span>
-          ${buildBadgesHtml(dateStr, featured)}
+          ${buildBadgesHtml(card)}
+          ${viewsHtml}
         </div>
         <h1 class="fs-title" id="fsTitle">${escapeHtml(title)}</h1>
         ${figureHtml}
@@ -1166,6 +1280,8 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       renderArticleLoadingSkeleton();
       backToListBtnEl.focus();
 
+      recordArticleView(card.dataset.id || "");
+
       articleLoadTimer = setTimeout(() => {
         renderFullscreenArticleBody(card);
         fsScrollEl.scrollTop = 0;
@@ -1180,6 +1296,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       }
       fullscreenArticleEl.classList.remove("open");
       document.body.classList.remove("article-open");
+      fetchViewCountsFromSupabase();
       triggerListFakeReload(false);
     }
 
@@ -1229,7 +1346,10 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       renderNewsListImmediately();
     });
 
-    refreshBtnEl.addEventListener("click", () => triggerListFakeReload(true));
+    refreshBtnEl.addEventListener("click", () => {
+      fetchViewCountsFromSupabase();
+      triggerListFakeReload(true);
+    });
 
     backToListBtnEl.addEventListener("click", closeFullscreenArticleWithReload);
 
@@ -1260,6 +1380,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
 
     hydrateCardBadges();
     triggerListFakeReload(true);
+    fetchViewCountsFromSupabase();
   </script>
 </body>
 </html>
