@@ -158,6 +158,13 @@
       color: var(--accent-text);
     }
 
+    .search-sort-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
     .search-box {
       width: 100%;
       padding: 10px 14px;
@@ -171,6 +178,49 @@
     .search-box:focus {
       outline: 2px solid var(--border);
       outline-offset: 1px;
+    }
+
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      background: var(--surface);
+      height: 42px;
+    }
+
+    .sort-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .sort-select {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      outline: none;
+    }
+
+    @media (max-width: 640px) {
+      .search-sort-row {
+        grid-template-columns: 1fr;
+      }
+
+      .sort-wrap {
+        justify-content: space-between;
+      }
     }
 
     /* フェイク・リロード演出 */
@@ -531,7 +581,7 @@
   </header>
 
   <main id="mainView">
-    <section class="controls" aria-label="ニュースの絞り込みと検索">
+    <section class="controls" aria-label="ニュースの絞り込み・並び替え・検索">
       <div class="filter-row" id="filterRow">
         <button class="filter-btn active" data-category="すべて">すべて</button>
         <button class="filter-btn" data-category="アップデート">アップデート</button>
@@ -539,18 +589,29 @@
         <button class="filter-btn" data-category="サイト紹介">サイト紹介</button>
         <button class="filter-btn" data-category="ツール">ツール</button>
       </div>
-      <input
-        type="search"
-        id="searchInput"
-        class="search-box"
-        placeholder="キーワードで検索（例：クイズ、アプデ、掲示板、Winu-site）..."
-      />
+      <div class="search-sort-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-box"
+          placeholder="キーワードで検索（例：クイズ、アプデ、掲示板、Winu-site）..."
+        />
+        <label class="sort-wrap" for="sortSelect">
+          <span class="sort-label">並び替え</span>
+          <select id="sortSelect" class="sort-select" aria-label="ニュースの並び替え順">
+            <option value="newest" selected>最新順</option>
+            <option value="oldest">古い順</option>
+            <option value="featured">注目度順</option>
+          </select>
+        </label>
+      </div>
     </section>
 
     <section class="news-list" id="newsList" aria-live="polite">
+      <!-- 記事カードは元のまま -->
       <article class="news-card" data-id="2026-12-27-02" data-date="2026-12-27" data-category="アップデート" data-featured="true" tabindex="0">
         <div class="news-meta">
-          <time datetime="2026-12-24">2026-12-27</time>
+          <time datetime="2026-12-27">2026-12-27</time>
           <span class="tag">アップデート</span>
           <span class="badges"></span>
         </div>
@@ -562,7 +623,7 @@
       
       <article class="news-card" data-id="2026-12-27-01" data-date="2026-12-27" data-category="アップデート" data-featured="true" tabindex="0">
         <div class="news-meta">
-          <time datetime="2026-12-24">2026-12-27</time>
+          <time datetime="2026-12-27">2026-12-27</time>
           <span class="tag">アップデート</span>
           <span class="badges"></span>
         </div>
@@ -574,7 +635,7 @@
       
       <article class="news-card" data-id="2026-12-25-01" data-date="2026-12-25" data-category="アップデート" data-featured="true" tabindex="0">
         <div class="news-meta">
-          <time datetime="2026-12-24">2026-12-25</time>
+          <time datetime="2026-12-25">2026-12-25</time>
           <span class="tag">アップデート</span>
           <span class="badges"></span>
         </div>
@@ -885,6 +946,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     const PAGE_SIZE = 10;
 
     let selectedCategory = "すべて";
+    let selectedSort = "newest"; // "newest" | "oldest" | "featured"
     let searchKeyword = "";
     let visibleLimit = PAGE_SIZE;
     let listReloadTimer = null;
@@ -898,6 +960,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     const loadMoreInfoEl = document.getElementById("loadMoreInfo");
     const filterRowEl = document.getElementById("filterRow");
     const searchInputEl = document.getElementById("searchInput");
+    const sortSelectEl = document.getElementById("sortSelect");
     const refreshBtnEl = document.getElementById("refreshBtn");
     const fullscreenArticleEl = document.getElementById("fullscreenArticle");
     const fsScrollEl = document.getElementById("fsScroll");
@@ -906,6 +969,33 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
 
     function getArticleCards() {
       return Array.from(newsListEl.querySelectorAll(".news-card"));
+    }
+
+    function compareDateAndIdDesc(a, b) {
+      const dateCmp = (b.dataset.date || "").localeCompare(a.dataset.date || "");
+      if (dateCmp !== 0) return dateCmp;
+      return (b.dataset.id || "").localeCompare(a.dataset.id || "");
+    }
+
+    function compareDateAndIdAsc(a, b) {
+      const dateCmp = (a.dataset.date || "").localeCompare(b.dataset.date || "");
+      if (dateCmp !== 0) return dateCmp;
+      return (a.dataset.id || "").localeCompare(b.dataset.id || "");
+    }
+
+    function sortCards(cards, sortMode) {
+      return cards.sort((a, b) => {
+        if (sortMode === "oldest") {
+          return compareDateAndIdAsc(a, b);
+        }
+        if (sortMode === "featured") {
+          const aFeatured = a.dataset.featured === "true" ? 1 : 0;
+          const bFeatured = b.dataset.featured === "true" ? 1 : 0;
+          if (bFeatured !== aFeatured) return bFeatured - aFeatured;
+          return compareDateAndIdDesc(a, b);
+        }
+        return compareDateAndIdDesc(a, b);
+      });
     }
 
     function isNewArticle(dateStr) {
@@ -976,9 +1066,7 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       newsListEl.style.display = "grid";
 
       const keyword = searchKeyword.trim().toLowerCase();
-      const cards = getArticleCards();
-
-      cards.sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
+      const cards = sortCards(getArticleCards(), selectedSort);
       cards.forEach((card) => newsListEl.appendChild(card));
 
       const matchedCards = cards.filter((card) => {
@@ -1130,6 +1218,11 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       triggerListFakeReload(true);
     });
 
+    sortSelectEl.addEventListener("change", (e) => {
+      selectedSort = e.target.value;
+      triggerListFakeReload(true);
+    });
+
     searchInputEl.addEventListener("input", (e) => {
       searchKeyword = e.target.value;
       visibleLimit = PAGE_SIZE;
@@ -1155,8 +1248,10 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
       fullscreenArticleEl.classList.remove("open");
       document.body.classList.remove("article-open");
       selectedCategory = "すべて";
+      selectedSort = "newest";
       searchKeyword = "";
       searchInputEl.value = "";
+      sortSelectEl.value = "newest";
       filterRowEl.querySelectorAll(".filter-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.category === "すべて");
       });
