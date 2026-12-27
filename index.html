@@ -949,16 +949,16 @@ Ball Coliseumは12月1日にリリース予定です。ぜひ遊んでみてく�
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     // ★ 自分の Supabase プロジェクトの値に書き換える
-    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const HAS_SUPABASE =
-      !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
-      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+    const SUPABASE_URL = "https://gqtuqqfhuzlsshoqbluz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_r0z0J4HvcJD11d7N3WmFNw_fmfnWfiN";
+const HAS_SUPABASE =
+  !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+  !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
 
-    const supabase = HAS_SUPABASE
-      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
+const supabase = HAS_SUPABASE
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+    
     const FAKE_RELOAD_MS = 280;
     const ARTICLE_LOAD_MS = 280;
     const PAGE_SIZE = 10;
